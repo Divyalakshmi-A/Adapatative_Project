@@ -8,10 +8,12 @@ import com.adaptivelearning.builder.repository.LearningPathRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.io.IOException;
 
 @Service
+@Transactional
 public class LearningPathService {
 
     private final LearningPathRepository learningPathRepository;
@@ -29,15 +31,17 @@ public class LearningPathService {
         entity.setName(requestDto.getName());
         entity.setJsonData(requestDto.getJsonData());
 
-        LearningPathEntity savedEntity = learningPathRepository.save(entity);
+        LearningPathEntity savedEntity = learningPathRepository.saveAndFlush(entity);
 
         return toResponseDto(savedEntity);
     }
 
+    @Transactional(readOnly = true)
     public LearningPathResponseDto getLearningPathById(Long id) {
         return toResponseDto(findLearningPathById(id));
     }
 
+    @Transactional(readOnly = true)
     public LearningPathResponseDto getLatestLearningPath() {
         LearningPathEntity entity = learningPathRepository.findTopByOrderByIdDesc()
                 .orElseThrow(() -> new ResourceNotFoundException("No saved draft found"));
@@ -51,7 +55,7 @@ public class LearningPathService {
         entity.setName(requestDto.getName());
         entity.setJsonData(requestDto.getJsonData());
 
-        return toResponseDto(learningPathRepository.save(entity));
+        return toResponseDto(learningPathRepository.saveAndFlush(entity));
     }
 
     private LearningPathEntity findLearningPathById(Long id) {

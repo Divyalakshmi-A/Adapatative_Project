@@ -17,8 +17,8 @@ import {
   LearningNodeType,
   RuleMetric,
   RuleOperator,
-} from '../models/LearningPath';
-import { buildEdgeLabel } from '../utils/learningPathMapper';
+} from '../../types/LearningPath';
+import { buildEdgeLabel } from '../../utils/learningPathMapper';
 
 interface PropertiesPanelProps {
   selectedNodeId: string | null;

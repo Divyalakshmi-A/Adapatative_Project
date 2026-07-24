@@ -1,8 +1,6 @@
-F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\util\CommonUtils.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\dto\ComponentMetadataDTO.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\dto\ComponentResponseDTO.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\exception\ResourceNotFoundException.java
-F:\adaptive-learning-builder\backend\src\main\java\com\example\backend\service\ComponentService.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\service\ComponentService.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\dto\ComponentItemDTO.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\dto\AssessmentMetadataDTO.java
@@ -11,7 +9,6 @@ F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\entity\LearningPathEntity.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\service\LearningPathService.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\controller\LearningPathController.java
-F:\adaptive-learning-builder\backend\src\main\java\com\example\backend\controller\ComponentController.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\config\AppConfig.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\dto\UnitMetadataDTO.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\repository\LearningPathRepository.java
@@ -19,4 +16,3 @@ F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\exception\ApiError.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\BackendApplication.java
 F:\adaptive-learning-builder\backend\src\main\java\com\adaptivelearning\builder\dto\LearningPathRequestDto.java
-F:\adaptive-learning-builder\backend\src\main\java\com\example\backend\model\LearningComponent.java

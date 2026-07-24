@@ -1,25 +1,26 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, Box, Snackbar } from '@mui/material';
 import axios from 'axios';
 import { Sidebar } from './Sidebar';
-import { Toolbar, BuilderMode } from './Toolbar';
-import { Canvas } from './Canvas';
-import { PropertiesPanel } from './PropertiesPanel';
-import { createLearningPath, loadLatestLearningPath, updateLearningPath } from '../api/learningPathApi';
+import { Toolbar, BuilderMode } from '../toolbar/Toolbar';
+import { Canvas } from '../canvas/Canvas';
+import { PropertiesPanel } from '../properties/PropertiesPanel';
+import { createLearningPath, loadLatestLearningPath, updateLearningPath } from '../../services/learningPathApi';
 import {
   FlowViewport,
   LearningEdgeData,
   LearningFlowEdge,
   LearningFlowNode,
   LearningNodeData,
-} from '../models/LearningPath';
+} from '../../types/LearningPath';
 import {
   fromLearningPathDocument,
   parseLearningPathDocument,
   toLearningPathDocument,
   buildEdgeLabel,
-} from '../utils/learningPathMapper';
-import { createDemoGraph } from '../utils/demoGraph';
+} from '../../utils/learningPathMapper';
+import { createDemoGraph } from '../../utils/demoGraph';
+import { getErrorMessage } from '../../utils/getErrorMessage';
 
 const PATH_NAME = 'SAT Adaptive Path';
 const LEARNING_PATH_ID_KEY = 'learningPathId';
@@ -34,17 +35,6 @@ const readLearningPathId = (): number | null => {
 
 const storeLearningPathId = (id: number) => {
   sessionStorage.setItem(LEARNING_PATH_ID_KEY, String(id));
-};
-
-const getErrorMessage = (error: unknown, fallback: string): string => {
-  if (axios.isAxiosError(error)) {
-    const data = error.response?.data as { message?: string } | undefined;
-    return data?.message ?? error.message ?? fallback;
-  }
-  if (error instanceof Error) {
-    return error.message;
-  }
-  return fallback;
 };
 
 export const AppLayout = () => {
@@ -69,7 +59,36 @@ export const AppLayout = () => {
   });
 
   const getViewportRef = useRef<(() => FlowViewport) | null>(null);
+  const learningPathIdRef = useRef<number | null>(learningPathId);
   const isPreview = mode === 'preview';
+
+  useEffect(() => {
+    learningPathIdRef.current = learningPathId;
+  }, [learningPathId]);
+
+  useEffect(() => {
+    const syncDraftId = async () => {
+      try {
+        const latest = await loadLatestLearningPath();
+        setLearningPathId(latest.id);
+        storeLearningPathId(latest.id);
+      } catch {
+        setLearningPathId(null);
+        sessionStorage.removeItem(LEARNING_PATH_ID_KEY);
+      }
+    };
+
+    syncDraftId();
+  }, []);
+
+  const persistLearningPathId = (id: number) => {
+    learningPathIdRef.current = id;
+    setLearningPathId(id);
+    storeLearningPathId(id);
+  };
+
+  const isNotFoundError = (error: unknown) =>
+    axios.isAxiosError(error) && error.response?.status === 404;
 
   const showSnackbar = (message: string, severity: 'success' | 'error') => {
     setSnackbar({ open: true, message, severity });
@@ -131,14 +150,26 @@ export const AppLayout = () => {
         jsonData: JSON.stringify(document),
       };
 
-      const response = learningPathId
-        ? await updateLearningPath(learningPathId, payload)
-        : await createLearningPath(payload);
+      const currentId = learningPathIdRef.current;
+      let response;
+      let wasUpdate = currentId !== null;
 
-      setLearningPathId(response.id);
-      storeLearningPathId(response.id);
+      try {
+        response = currentId
+          ? await updateLearningPath(currentId, payload)
+          : await createLearningPath(payload);
+      } catch (error) {
+        if (currentId && isNotFoundError(error)) {
+          response = await createLearningPath(payload);
+          wasUpdate = false;
+        } else {
+          throw error;
+        }
+      }
+
+      persistLearningPathId(response.id);
       showSnackbar(
-        learningPathId ? 'Draft updated successfully' : `Draft saved successfully (ID: ${response.id})`,
+        wasUpdate ? 'Draft updated successfully' : `Draft saved successfully (ID: ${response.id})`,
         'success'
       );
     } catch (error) {
@@ -164,8 +195,7 @@ export const AppLayout = () => {
     setLoadVersion((current) => current + 1);
     setSelectedNodeId(null);
     setSelectedEdgeId(null);
-    setLearningPathId(response.id);
-    storeLearningPathId(response.id);
+    persistLearningPathId(response.id);
     showSnackbar(`Loaded "${response.name}" successfully`, 'success');
   };
 

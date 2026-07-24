@@ -5,7 +5,7 @@ import QuizOutlinedIcon from '@mui/icons-material/QuizOutlined';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
 import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
-import { LearningNodeData, LearningNodeType } from '../models/LearningPath';
+import { LearningNodeData, LearningNodeType } from '../../types/LearningPath';
 
 const NODE_PRESENTATION: Record<
   LearningNodeType,

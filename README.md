@@ -25,7 +25,7 @@ Each learning path consists of connected nodes representing **Start**, **Assessm
 - Drag and drop learning components from the sidebar palette
 - Interactive **React Flow** canvas with zoom controls
 - Connect nodes with edges to define flow sequence
-- Edit node properties (label, description, difficulty, duration)
+- Edit node and edge properties (label, description, difficulty, duration, conditions)
 - Configure conditional branching on edges (score, passed, operators, thresholds)
 - **Save Draft** — persist the canvas as JSON via REST API
 - **Load** — retrieve the latest saved learning path
@@ -55,9 +55,10 @@ Each learning path consists of connected nodes representing **Start**, **Assessm
 | Technology | Purpose |
 |---|---|
 | Java 8 | Backend language |
-| Spring Boot 2.7 | Application framework |
+| Spring Boot 2.7.18 | Application framework |
 | Spring Web | REST API layer |
 | Spring Data JPA | Database access |
+| Spring Validation | Request body validation |
 | H2 Database | Embedded file-based storage |
 | Maven | Build and dependency management |
 
@@ -70,22 +71,24 @@ adaptive-learning-builder/
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── api/                  # Axios API clients
+│   │   ├── components/
+│   │   │   ├── layout/           # AppLayout, Sidebar
+│   │   │   ├── canvas/           # React Flow canvas and custom nodes
+│   │   │   ├── properties/       # PropertiesPanel
+│   │   │   └── toolbar/          # Save, Load, Builder/Preview
+│   │   ├── pages/
+│   │   │   └── BuilderPage.tsx
+│   │   ├── services/             # Axios API clients
 │   │   │   ├── apiClient.ts
 │   │   │   ├── componentApi.ts
 │   │   │   └── learningPathApi.ts
-│   │   ├── components/           # React UI components
-│   │   │   ├── AppLayout.tsx
-│   │   │   ├── Canvas.tsx
-│   │   │   ├── ReactFlowCanvas.tsx
-│   │   │   ├── Sidebar.tsx
-│   │   │   ├── Toolbar.tsx
-│   │   │   ├── PropertiesPanel.tsx
-│   │   │   └── LearningNode.tsx
-│   │   ├── models/               # TypeScript interfaces
-│   │   ├── pages/
-│   │   │   └── BuilderPage.tsx
-│   │   ├── utils/                # JSON mapping and demo graph
+│   │   ├── types/                # TypeScript interfaces
+│   │   │   ├── LearningPath.ts
+│   │   │   └── LearningComponent.ts
+│   │   ├── utils/                # JSON mapping, demo graph, helpers
+│   │   │   ├── learningPathMapper.ts
+│   │   │   ├── demoGraph.ts
+│   │   │   └── getErrorMessage.ts
 │   │   ├── App.tsx
 │   │   └── main.tsx
 │   ├── index.html
@@ -94,6 +97,7 @@ adaptive-learning-builder/
 │
 ├── backend/
 │   ├── src/main/java/com/adaptivelearning/builder/
+│   │   ├── BackendApplication.java
 │   │   ├── config/               # CORS configuration
 │   │   ├── controller/           # REST controllers
 │   │   ├── service/              # Business logic
@@ -103,11 +107,58 @@ adaptive-learning-builder/
 │   │   └── exception/            # Global error handling
 │   ├── src/main/resources/
 │   │   ├── application.properties
-│   │   └── available-content.example.json
+│   │   ├── data/
+│   │   │   └── available-content.example.json
+│   │   └── schema/               # Reference JSON schemas (not enforced at runtime)
 │   └── pom.xml
 │
+├── CODE_REVIEW_REPORT.md
 └── README.md
 ```
+
+---
+
+## Architecture Overview
+
+The application follows a simple client-server architecture:
+
+```
+React UI (Vite)
+    ↓  Axios (/api)
+Spring Boot REST API
+    ↓  JPA
+H2 Database (JSON storage)
+```
+
+**Frontend layers:**
+- `pages/` — route entry point
+- `components/` — UI by responsibility (layout, canvas, properties, toolbar)
+- `services/` — REST API calls
+- `types/` — TypeScript interfaces
+- `utils/` — JSON mapping between React Flow state and persisted format
+
+**Backend layers:**
+- `controller/` → `service/` → `repository/` → `entity/`
+
+---
+
+## Design Decisions
+
+- **JSON document storage** — The full learning path (nodes, edges, conditions, viewport) is stored as one JSON string in H2 instead of multiple relational tables. This keeps save/load simple and interview-friendly.
+- **Single draft row** — First save uses `POST`; subsequent saves use `PUT` on the same record to avoid duplicate drafts.
+- **Load latest** — `GET /api/learning-paths/latest` always returns the most recently saved draft.
+- **Vite proxy** — Frontend calls `/api`, which Vite proxies to `http://localhost:8080` during local development.
+- **Mapper in frontend** — `learningPathMapper.ts` converts between React Flow state and the persisted JSON format.
+
+---
+
+## Assumptions
+
+- One draft learning path is sufficient for the assessment scope.
+- H2 file-based storage is acceptable for local development and demo purposes.
+- Component catalog is loaded from a static JSON file (`available-content.example.json`).
+- No authentication or multi-user support is required.
+- Browser `sessionStorage` retains the current `learningPathId` between page refreshes within the same session.
 
 ---
 
@@ -121,7 +172,7 @@ adaptive-learning-builder/
 6. The JSON is sent to Spring Boot through the REST API.
    - First save → `POST /api/learning-paths`
    - Subsequent saves → `PUT /api/learning-paths/{id}` (updates the same draft row)
-7. Spring Boot validates and stores the JSON in the H2 database.
+7. Spring Boot validates the JSON structure and stores it in the H2 database.
 8. Clicking **Load** calls `GET /api/learning-paths/latest` to fetch the most recently saved draft.
 9. The frontend reconstructs the canvas from the stored JSON using `fromLearningPathDocument()`.
 
@@ -179,6 +230,8 @@ This project uses an **H2 file-based database** for simplicity. The complete lea
 
 Storing the path as JSON keeps the implementation interview-friendly and makes save/load straightforward, while still using JPA for persistence.
 
+Server-side validation checks required JSON fields (name, status, nodes, edges) but does **not** enforce the reference schema files at runtime.
+
 ---
 
 ## Running the Project
@@ -206,7 +259,7 @@ npm install
 npm run dev
 ```
 
-Frontend runs at: **http://localhost:5173**
+Frontend runs at: **http://localhost:5173** (Vite may use the next available port if 5173 is already in use)
 
 > **Note:** The Vite dev server proxies `/api` requests to `http://localhost:8080`, so the frontend and backend work together without CORS issues during local development.
 
@@ -255,6 +308,17 @@ Create an adaptive SAT-style flow:
 
 ---
 
+## Screenshots
+
+Add application screenshots to the `screenshots/` folder for submission or demo purposes. Suggested captures:
+
+- Builder canvas with the SAT demo flow
+- Properties panel with edge conditions
+- Preview mode (read-only canvas)
+- H2 console showing a saved `LEARNING_PATHS` row
+
+---
+
 ## Future Improvements
 
 - Authentication and authorization
@@ -262,9 +326,9 @@ Create an adaptive SAT-style flow:
 - User management and multi-tenant drafts
 - Version history for learning paths
 - Export / import JSON files
-- JSON Schema validation on save
+- JSON Schema validation on save (schema files exist as reference only)
 - Undo / redo on the canvas
-- Toast notifications and improved error UX
+- Enhanced notification UX
 - Automated unit and integration tests
 
 ---

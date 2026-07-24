@@ -1,5 +1,5 @@
 import { fromLearningPathDocument } from './learningPathMapper';
-import { LearningPathDocument } from '../models/LearningPath';
+import { LearningPathDocument } from '../types/LearningPath';
 
 const demoDocument: LearningPathDocument = {
   name: 'SAT Adaptive Path',

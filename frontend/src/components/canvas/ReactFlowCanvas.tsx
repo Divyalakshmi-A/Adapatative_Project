@@ -18,9 +18,9 @@ import ReactFlow, {
   useReactFlow,
 } from 'reactflow';
 import 'reactflow/dist/style.css';
-import { LearningComponent } from '../models/LearningComponent';
-import { FlowViewport, LearningFlowEdge, LearningFlowNode } from '../models/LearningPath';
-import { createEdgeData, createNodeFromComponent, buildEdgeLabel } from '../utils/learningPathMapper';
+import { LearningComponent } from '../../types/LearningComponent';
+import { FlowViewport, LearningFlowEdge, LearningFlowNode } from '../../types/LearningPath';
+import { createEdgeData, createNodeFromComponent, buildEdgeLabel } from '../../utils/learningPathMapper';
 import { CanvasZoomControls } from './CanvasZoomControls';
 import { LearningNode } from './LearningNode';
 

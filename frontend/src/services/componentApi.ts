@@ -1,5 +1,5 @@
 import { api } from './apiClient';
-import { LearningComponent } from '../models/LearningComponent';
+import { LearningComponent } from '../types/LearningComponent';
 
 interface ComponentResponse {
   items: LearningComponent[];

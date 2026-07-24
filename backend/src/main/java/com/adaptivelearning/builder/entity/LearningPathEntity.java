@@ -8,7 +8,6 @@ import javax.persistence.Id;
 import javax.persistence.Lob;
 import javax.persistence.Table;
 
-// This entity stores one learning path as a single JSON string in the database.
 @Entity
 @Table(name = "learning_paths")
 public class LearningPathEntity {
@@ -21,7 +20,7 @@ public class LearningPathEntity {
     private String name;
 
     @Lob
-    @Column(nullable = false)
+    @Column(nullable = false, columnDefinition = "CLOB")
     private String jsonData;
 
     public Long getId() {

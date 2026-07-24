@@ -1,4 +1,4 @@
-import { LearningComponent } from '../models/LearningComponent';
+import { LearningComponent } from '../types/LearningComponent';
 import {
   LearningConditions,
   LearningEdgeData,
@@ -8,7 +8,7 @@ import {
   LearningNodeType,
   LearningPathDocument,
   LearningPathNode,
-} from '../models/LearningPath';
+} from '../types/LearningPath';
 
 const defaultConditions = (): LearningConditions => ({
   operator: 'AND',
@@ -189,17 +189,3 @@ export const parseLearningPathDocument = (jsonData: string): LearningPathDocumen
   return parsed;
 };
 
-export const createInitialNodes = (): LearningFlowNode[] => [
-  createNodeFromComponent(
-    {
-      id: 'system-start',
-      title: 'Start Assessment',
-      shortDescription: 'Begin the learning path',
-      type: 'assessment',
-      approximateDurationMinutes: 0,
-    },
-    { x: 280, y: 40 }
-  ),
-];
-
-export const createInitialEdges = (): LearningFlowEdge[] => [];

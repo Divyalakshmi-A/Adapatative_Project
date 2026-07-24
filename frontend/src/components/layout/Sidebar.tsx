@@ -16,8 +16,8 @@ import FlagOutlinedIcon from '@mui/icons-material/FlagOutlined';
 import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
-import { fetchComponents } from '../api/componentApi';
-import { LearningComponent } from '../models/LearningComponent';
+import { fetchComponents } from '../../services/componentApi';
+import { LearningComponent } from '../../types/LearningComponent';
 
 const PALETTE_ITEMS: LearningComponent[] = [
   {
@@ -133,8 +133,7 @@ export const Sidebar = ({ readOnly = false }: { readOnly?: boolean }) => {
         const data = await fetchComponents();
         setComponents(data);
         setError(null);
-      } catch (loadError) {
-        console.error('Failed to load components', loadError);
+      } catch {
         setError('Unable to load components. Start the backend and refresh.');
       } finally {
         setLoading(false);

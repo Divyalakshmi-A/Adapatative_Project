@@ -2,7 +2,13 @@ import { Edge, Node } from 'reactflow';
 
 export type LearningNodeType = 'start' | 'unit' | 'assessment' | 'group' | 'end';
 export type ConditionOperator = 'AND' | 'OR';
-export type RuleMetric = 'completion' | 'passed' | 'score' | 'score_range' | 'time_spent_minutes' | 'percentage_completion';
+export type RuleMetric =
+  | 'completion'
+  | 'passed'
+  | 'score'
+  | 'score_range'
+  | 'time_spent_minutes'
+  | 'percentage_completion';
 export type RuleOperator = 'eq' | 'ne' | 'gt' | 'gte' | 'lt' | 'lte' | 'between';
 
 export interface RuleRange {
@@ -99,9 +105,3 @@ export interface FlowViewport {
 
 export type LearningFlowNode = Node<LearningNodeData>;
 export type LearningFlowEdge = Edge<LearningEdgeData>;
-
-export interface LearningPathRecord {
-  id: number;
-  name: string;
-  document: LearningPathDocument;
-}

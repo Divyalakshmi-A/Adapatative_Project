@@ -1,6 +1,6 @@
 import { Box } from '@mui/material';
 import { ReactFlowCanvas } from './ReactFlowCanvas';
-import { FlowViewport, LearningFlowEdge, LearningFlowNode } from '../models/LearningPath';
+import { FlowViewport, LearningFlowEdge, LearningFlowNode } from '../../types/LearningPath';
 
 interface CanvasProps {
   nodes: LearningFlowNode[];
